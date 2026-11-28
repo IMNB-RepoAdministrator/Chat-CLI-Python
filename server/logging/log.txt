@@ -1,0 +1,4 @@
+[WARN] Broadcast discover timeout.
+[WARN] Stopped broadcaster.
+[DEBG] Closed registry database.
+[INFO] Written log into file /home/dunghun111/Git Projects/ChatProject/server/logging/log.txt.
