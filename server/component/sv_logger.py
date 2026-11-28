@@ -1,5 +1,7 @@
 from typing import Literal
+
 from shared.file.get_log_path import get_log_path
+
 
 class sv_logger:
     instance = None
@@ -44,5 +46,4 @@ class sv_logger:
         cls.logged(f"Written log into file {cls.path}.", "INFO")
         
         with open(cls.path, "w+") as debug_file:
-            for debug_lines in cls.buffer:
-                debug_file.write(debug_lines)
+            debug_file.writelines(cls.buffer)

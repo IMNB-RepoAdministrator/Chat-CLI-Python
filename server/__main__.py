@@ -1,5 +1,6 @@
 import pathlib
 import sys
+
 sys.path.append(str(pathlib.Path.cwd())) # Resolve import
 
 from .server.server import server
@@ -10,6 +11,6 @@ if __name__ == "__main__":
     try:
         chat_server.run()
     
-    except KeyboardInterrupt as e:
+    except KeyboardInterrupt:
         chat_server.stop()
         

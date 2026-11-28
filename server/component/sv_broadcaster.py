@@ -1,19 +1,21 @@
 import pathlib
+import queue
 import socket
 import sys
 import time
-import queue
 
 sys.path.append(str(pathlib.Path.cwd())) # Resolve import
 
 from shared.comm.response import response
-from shared.file.get_config_path import get_config_path
+from shared.extra.run_only_thread import run_only_thread
 from shared.extra.timeout import timeout
 from shared.extra.timeout_receive import timeout_receive
-from shared.extra.run_only_thread import run_only_thread
+from shared.file.get_config_path import get_config_path
 from shared.sock import create_socket as sock_create
+
 from .sv_limiter import sv_limiter
 from .sv_logger import sv_logger
+
 
 class sv_broadcaster:
     """
@@ -115,7 +117,7 @@ class sv_broadcaster:
             
             if message == response("ASK_REQUEST"):
                 if not self.limiter_instance.retrievable(addr):
-                    return None
+                    return
         
                 else:
                     sv_logger.logged(f"Trying to establish connection with address {addr}.", "DEBG")
@@ -127,7 +129,7 @@ class sv_broadcaster:
         return decorator()
  
     def broadcast_return(self):
-        sv_logger.logged(f"Gathering return from broadcaster's helper functions.", "DEBG")
+        sv_logger.logged("Gathering return from broadcaster's helper functions.", "DEBG")
 
         for thread in self.thread_list:
             thread.join()

@@ -1,9 +1,7 @@
-import random
 import socket
-import time
-from shared.extra.timeout_receive import timeout_receive
-from shared.comm.response import response
 
+from shared.comm.response import response
+from shared.extra.timeout_receive import timeout_receive
 
 # Create UDP socket and save broadcast address and port.
 HOST = "255.255.255.255"

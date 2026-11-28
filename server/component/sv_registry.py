@@ -1,5 +1,6 @@
-import sqlite3
 import pathlib
+import sqlite3
+
 from .sv_logger import sv_logger
 
 SHARED_ABSOLUTE_PATH = "/".join(str(pathlib.Path(__file__).resolve()).split("/")[:-3])

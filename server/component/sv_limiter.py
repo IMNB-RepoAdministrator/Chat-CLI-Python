@@ -1,13 +1,13 @@
 import time
+
 from shared.file.get_config_path import get_config_path
+
 from .sv_logger import sv_logger
 
 SERVER_CONFIG = get_config_path("server")
 
 class sv_limiter:
     __instance = None
-    _addr_list = {}
-    _exception_list = {}
     
     def __new__(cls):
         """
@@ -18,7 +18,9 @@ class sv_limiter:
         
         if cls.__instance is None:
             cls.__instance = super().__new__(cls)
-            
+            cls._addr_list = {}
+            cls._exception_list = {}
+ 
         return cls.__instance
     
     @classmethod
