@@ -8,9 +8,9 @@ broadcast-addr: "255.255.255.255"
 broadcast-port: 28010
 
 # Optimization
-wait-timeout-length: 3 # secs
-repeating-rate: 0.1 #secs
-discover-timeout: 20
+wait-timeout-length: 10 # secs
+repeating-rate: 1 #secs
+discover-timeout: 40
 
 ## Size
 packet-size: 4096 # bytes

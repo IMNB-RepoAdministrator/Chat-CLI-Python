@@ -48,8 +48,7 @@ def timeout(time : float, action=None, *action_args, **action_kwargs):
                 else:
                     return action
 
-            with lock:
-                return helper_queue.get()
+            return helper_queue.get()
 
         return wrapper
     return timeout_decorator

@@ -1,0 +1,16 @@
+from .sv_authentication import sv_authentication
+from .sv_init_connection import sv_init_connection
+from component.single_instance.sv_logger import sv_logger
+
+def sv_client_routing(client_addr, server):
+    socket_dict = sv_init_connection(client_addr)
+    
+    if socket_dict == None:
+        return
+
+    if not sv_authentication(socket_dict, server):
+        sv_logger.logged(f"Authentication with client at address {client_addr} failed.", "ERRR")
+        return
+    
+    # else:
+    #     app(client_addr, server)

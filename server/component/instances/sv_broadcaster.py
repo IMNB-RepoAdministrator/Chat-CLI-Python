@@ -13,9 +13,10 @@ from shared.extra.timeout_receive import timeout_receive
 from shared.file.get_config_path import get_config_path
 from shared.sock import create_socket as sock_create
 
-from .sv_limiter import sv_limiter
-from .sv_logger import sv_logger
+from ..single_instance.sv_limiter import sv_limiter
+from ..single_instance.sv_logger import sv_logger
 
+SERVER_ADDR = socket.gethostbyname(socket.gethostname())
 
 class sv_broadcaster:
     """
@@ -42,8 +43,8 @@ class sv_broadcaster:
         
         self.broadcast_socket.bind((self.broadcast_property.addr, self.broadcast_property.port))
 
-        self.broadcast_socket.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-        self.broadcast_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        # self.broadcast_socket.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        # self.broadcast_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         
         self.SIZE = shared_config["packet-size"]
         self.WAIT_TIMEOUT = shared_config["wait-timeout-length"]        
@@ -67,7 +68,7 @@ class sv_broadcaster:
         Initializing handshake and synchronize with client. If not possible, return None.
         """
             
-        @timeout(self.WAIT_TIMEOUT, sv_logger.logged("Disconnected due to timeout.", "WARN")) # Because you can't pass self attribute from outside for some reason smh.
+        @timeout(self.WAIT_TIMEOUT, sv_logger.logged("Disconnected due to timeout.", "ERRR")) # Because you can't pass self attribute from outside for some reason smh.
         def decorated_sync():
             nonlocal addr
             
@@ -84,15 +85,14 @@ class sv_broadcaster:
                     rep_addr = packet[1]
 
                     if rep_addr != addr:
-                        sv_logger.logged("Address mismatch.", "ERRR")
-                        continue
+                        sv_logger.logged(f"Address mismatch {rep_addr} from {addr}.", "ERRR")
 
                     elif rep_msg == response("CLI_ACK"):
                         self.broadcast_socket.sendto(b"", addr)
                         sv_logger.logged(f"Established connection with address {addr}.", "DEBG")
                         return addr
                     
-                time.sleep(self.REPEATING_RATE)
+                # time.sleep(self.REPEATING_RATE)
                                             
         return decorated_sync()
             
@@ -114,14 +114,18 @@ class sv_broadcaster:
 
             message = packet[0]
             addr = packet[1]
-            
+
+            sv_logger.logged(f"Trying to establish connection with address {addr}.", "DEBG")
+
+            if addr == (SERVER_ADDR, self.broadcast_property.port):
+                sv_logger.logged("Attempts to connect to self on the same port.", "ERRR")
+                return
+                
             if message == response("ASK_REQUEST"):
                 if not self.limiter_instance.retrievable(addr):
                     return
         
                 else:
-                    sv_logger.logged(f"Trying to establish connection with address {addr}.", "DEBG")
-
                     thread = run_only_thread(self._return_helper, self.return_queue, self._sv_synchronize, addr)
                     self.thread_list.append(thread)
                     self.thread_list[len(self.thread_list) - 1].start()
@@ -132,7 +136,11 @@ class sv_broadcaster:
         sv_logger.logged("Gathering return from broadcaster's helper functions.", "DEBG")
 
         for thread in self.thread_list:
+            if thread.is_running():
+                continue
+
             thread.join()
+            self.thread_list.remove(thread)
 
         addr_queue = queue.Queue()
         
@@ -147,12 +155,12 @@ class sv_broadcaster:
         return addr_queue
     
     def stop_broadcaster(self):
+        sv_logger.logged(f"Closing {len(self.thread_list)} broadcaster's thread.", "DEBG")
+        
         if len(self.thread_list) != 0:
             for thread in self.thread_list:
-                if thread.is_running():
-                    thread.terminate()
-                    thread.join()
-            
+                thread.join()
+
             self.broadcast_socket.close()
         
-        sv_logger.logged("Stopped broadcaster.", "WARN")
+        sv_logger.logged("Stopped broadcaster.", "DEBG")

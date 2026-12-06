@@ -12,10 +12,10 @@ allow-broadcast-found: true
 allow-server-debug-msg: true
 allow-server-logging: true
 
-## Application
-tcp-server-port: 28009
-udp-server-port: 28008
-
 ## Optimization
-limit-reconnecting: 1
-reconnecting-refresh: 1 # seconds
+init-timeout: 30
+limit-reconnecting: 5
+reconnecting-refresh: 10 # seconds
+thread-join-timeout: 5
+gc-sleep-interval: 30
+auth-timeout: 30

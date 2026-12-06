@@ -2,11 +2,11 @@ import pathlib
 import sqlite3
 
 from .sv_logger import sv_logger
+from typing import Literal
 
 SHARED_ABSOLUTE_PATH = "/".join(str(pathlib.Path(__file__).resolve()).split("/")[:-3])
-CURRENT_DIR = f"{SHARED_ABSOLUTE_PATH}/server"
-CURRENT_DB_DIR = f"{CURRENT_DIR}/db"
-CURRENT_DB_SCRIPTS_DIR = f"{CURRENT_DIR}/db_scripts"
+CURRENT_DB_DIR = f"{SHARED_ABSOLUTE_PATH}/db"
+CURRENT_DB_SCRIPTS_DIR = f"{SHARED_ABSOLUTE_PATH}/db_scripts"
 CLIENT_DB = f"{CURRENT_DB_DIR}/client_db.db"
 CLIENT_TABLE_NAME = "client_table"
 
@@ -17,9 +17,13 @@ class sv_registry:
     def __new__(cls):
         if cls.instance == None:
             cls.instance = super().__new__(cls)
+            
+            cls.client_db : sqlite3.Connection
+            cls.token_register = {}
             cls._db_init()
+
             sv_logger.logged("Initialized registry database.", "DEBG")
-    
+
         return cls.instance
 
     # Private method
@@ -27,10 +31,12 @@ class sv_registry:
     def _db_init(cls):
         cls.client_db = sqlite3.connect(CLIENT_DB)
         cls.client_db.row_factory = sqlite3.Row
-        
+
         with open(f"{CURRENT_DB_SCRIPTS_DIR}/client_db_initialize.sql", "r") as cl_db_init_scrp:
             cls.client_db.executescript(cl_db_init_scrp.read())
             cls.client_db.commit() 
+            
+        return cls.client_db
 
     # Public method
     @classmethod
@@ -52,9 +58,9 @@ class sv_registry:
         return status
     
     @classmethod
-    def add_client(cls, token):
+    def add_client(cls, token, username):
         cls.client_db.execute(
-            f"insert into {CLIENT_TABLE_NAME} value (token, acc_authed) values (?, False)", (token,)
+            f"insert into {CLIENT_TABLE_NAME} (token, username, online_status) values (?, ?, True)", (token, username,)
         )
 
         sv_logger.logged("Successfully added client into database.", "DEBG")
@@ -70,8 +76,32 @@ class sv_registry:
         cls.client_db.commit()
 
     @classmethod
-    def stop_registry(cls, debug = False):
+    def stop_registry(cls):
         cls.client_db.close()
         sv_logger.logged("Closed registry database.", "DEBG")
 
+    @classmethod
+    def get_entry(cls, token, *entries : Literal["username", "online_status"]):
+        fetched = cls.client_db.execute(
+            f"select {entries} from {CLIENT_TABLE_NAME} if token = ?", (token, )
+        )
         
+        return fetched.fetchone()
+    
+    @classmethod
+    def write_entry(cls, token, **entries):
+        for attr in entries.items():
+            cls.client_db.execute(
+                f"update {CLIENT_TABLE_NAME} set {attr[0]} = {attr[1]} where token = (?)", (token,)
+            )
+
+        cls.client_db.commit()
+        sv_logger.logged(f"Updated data of {token}: {entries}", "INFO")
+        
+    @classmethod
+    def registrer_token(cls, token, pub_key, socket):
+        cls.token_register[token] = {"public_key" : pub_key, "socket" : socket}
+        
+    @classmethod
+    def token_details(cls, token):
+        return cls.token_register[token]

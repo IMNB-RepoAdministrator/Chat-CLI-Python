@@ -1,4 +1,5 @@
 import threading
+import time
 
 from ._exception import Terminated
 from .async_raises import async_raises
@@ -14,7 +15,7 @@ class infinite_execute_thread(threading.Thread):
     This will execute function infinitely until `stop()` is called.
     """
     
-    def __init__(self, func, *a, **ka):
+    def __init__(self, sleep_interval, func, *a, **ka):
         
         if not callable(func):
             raise TypeError("Function doesn't have `__call__` attribute.")
@@ -26,6 +27,7 @@ class infinite_execute_thread(threading.Thread):
         self.__func  = func
         self.__args  = a
         self.__kargs = ka
+        self.__sleep_interval = sleep_interval
 
     #Private method
     
@@ -64,6 +66,8 @@ class infinite_execute_thread(threading.Thread):
         try:
             while not self.__is_shutdown.is_set():
                 self.__func(*self.__args, **self.__kargs,)
+                time.sleep(self.__sleep_interval)
+
         except Terminated:
             pass
         

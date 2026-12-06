@@ -4,7 +4,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 
-def Create_Pairs(key_size: int = 2048) -> tuple[bytes, bytes]:
+def create_pairs(key_size: int = 2048) -> tuple[bytes, bytes]:
     """
     Tạo cặp khóa RSA định dạng PEM.
 

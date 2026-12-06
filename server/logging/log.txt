@@ -1,4 +1,23 @@
 [WARN] Broadcast discover timeout.
-[WARN] Stopped broadcaster.
+[DEBG] Trying to establish connection with address ('192.168.1.10', 55853).
+[ERRR] Disconnected due to timeout.
+[DEBG] Gathering return from broadcaster's helper functions.
+[WARN] Broadcast discover timeout.
+[DEBG] Trying to establish connection with address ('192.168.1.10', 55853).
+[DEBG] Gathering return from broadcaster's helper functions.
+[WARN] Broadcast discover timeout.
+[DEBG] Trying to establish connection with address ('192.168.1.10', 55853).
+[DEBG] Gathering return from broadcaster's helper functions.
+[WARN] Broadcast discover timeout.
+[DEBG] Established connection with address ('192.168.1.10', 55853).
+[DEBG] Trying to establish connection with address ('192.168.1.10', 55853).
+[ERRR] Disconnected due to timeout.
+[DEBG] Gathering return from broadcaster's helper functions.
+[ERRR] Initialize connection with client at address ('192.168.1.10', 55853) failed.
+[WARN] Broadcast discover timeout.
+[DEBG] Terminated server's thread.
+[DEBG] Terminated garbage collector's thread.
+[DEBG] Closing 1 broadcaster's thread.
+[DEBG] Stopped broadcaster.
 [DEBG] Closed registry database.
 [INFO] Written log into file /home/dunghun111/Git Projects/ChatProject/server/logging/log.txt.
