@@ -8,9 +8,10 @@ def sv_client_routing(client_addr, server):
     if socket_dict == None:
         return
 
-    if not sv_authentication(socket_dict, server):
+    token = sv_authentication(socket_dict, server)
+    if not token:
         sv_logger.logged(f"Authentication with client at address {client_addr} failed.", "ERRR")
         return
     
-    # else:
-    #     app(client_addr, server)
+    else:
+        sv_logger.logged(f"Authentication with client at address {client_addr} successfully.", "INFO")

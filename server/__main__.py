@@ -6,7 +6,7 @@ sys.path.append(str(pathlib.Path.cwd())) # Resolve import
 from .server.server import server
 
 if __name__ == "__main__":
-    chat_server = server(True, True)
+    chat_server = server(False, True)
     
     try:
         chat_server.run()

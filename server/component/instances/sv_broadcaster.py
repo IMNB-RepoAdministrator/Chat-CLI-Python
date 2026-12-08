@@ -37,15 +37,12 @@ class sv_broadcaster:
             )
         )
         
+        self.broadcast_socket.bind((self.broadcast_property.addr, self.broadcast_property.port))
+        
         self.limiter_instance = sv_limiter()
         self.return_queue = queue.Queue()
         self.thread_list = []
-        
-        self.broadcast_socket.bind((self.broadcast_property.addr, self.broadcast_property.port))
-
-        # self.broadcast_socket.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-        # self.broadcast_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        
+                
         self.SIZE = shared_config["packet-size"]
         self.WAIT_TIMEOUT = shared_config["wait-timeout-length"]        
         self.REPEATING_RATE = shared_config["repeating-rate"]
@@ -55,6 +52,18 @@ class sv_broadcaster:
 
 
     ## Private methods
+    def _refresh_socket(self):
+        shared_config = get_config_path("shared")
+
+        self.broadcast_socket, self.broadcast_property = sock_create.create_UDPsocket(
+            (
+                shared_config["broadcast-addr"], 
+                shared_config["broadcast-port"]
+            )
+        )
+        
+        self.broadcast_socket.bind((self.broadcast_property.addr, self.broadcast_property.port))
+
     def _return_helper(self, q : queue.Queue, f, *a, **ka):
         if not callable(f):
             raise TypeError("Function is not callable.")
@@ -102,11 +111,9 @@ class sv_broadcaster:
         """
         Discover client by broadcasting.
         """
-        
-        # packet = timeout_receive(self.SIZE, "UDP", self.broadcast_socket, self.WAIT_TIMEOUT)
 
-        # if packet == None:
-        #     return None
+        sv_logger.logged("Reinitialize/Initialize broadcast socket.", "DEBG")
+        self._refresh_socket()
 
         @timeout(self.DISCOVER_TIMEOUT, sv_logger.logged("Broadcast discover timeout.", "WARN"))
         def decorator():

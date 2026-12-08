@@ -22,12 +22,11 @@ def sv_authentication(client_socket_dict, server):
         
         key_send(tcp_sock, pub)
         recv = enc_key_header_recv(tcp_sock, priv, PACKET_SIZE)
-        
+
         sv_registry().registrer_token(recv[0], recv[1], tcp_sock)
         sv_registry().add_client(recv[0], f"{recv[0]}")
-        sv_registry().write_entry(recv[0], online_status="False")
+        sv_registry().write_entry(recv[0], online_status="True")
 
-        print(sv_registry.token_details(recv[0]))
-        return True
+        return recv[0]
     
     return dec_sv_authentication()

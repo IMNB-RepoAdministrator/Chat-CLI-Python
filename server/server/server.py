@@ -102,7 +102,6 @@ class server:
     def _garbage_thread_clean(self):
         with self.lock:
             for thread_index in range(len(self.client_threads)):
-                print(self.client_threads, thread_index)
                 thread = self.client_threads[thread_index]
                 thread.join(self.join_timeout)
                 

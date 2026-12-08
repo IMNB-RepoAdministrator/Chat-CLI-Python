@@ -85,7 +85,7 @@ print(msg)
 header_yaml = yaml.safe_load(msg[0])
 
 if header_yaml["Type"] == "key":
-    enc_key_header_send((sock[0], tcp_new[1]), msg[1].encode(), pub, random_token())
+    enc_key_header_send((sock[0], tcp_new[1]), msg[1].encode(), pub, random_token()) # Random token is temporarily being username.
 
 tcp_new_sock.close()
 new_sock.close()
