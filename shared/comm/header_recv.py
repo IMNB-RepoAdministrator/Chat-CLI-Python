@@ -32,13 +32,13 @@ def enc_key_header_recv(sock : tuple[socket.socket, socket_property], private_ke
     return (client_token, client_recv[1])
 
 @UDP_NOT_SUPPORTED
-def recvall_data(sock : tuple[socket.socket, socket_property], target_token : str, target_pubkey : bytes) -> tuple[str, bytes]:
+def recvall_data(sock : tuple[socket.socket, socket_property], target_token : str, target_pubkey : bytes):
     data = sock[0].recv(PACKET_SIZE)
     splitted = data.split(b"\r\n")
     
-    yaml_load = yaml.safe_load(splitted[0].decode())
-    total_data_size = yaml_load["Size"]
+    header_dict = yaml.safe_load(splitted[0].decode())
+    total_data_size = header_dict["Size"]
     
     full_data = _recvall_helper(sock[0], data, total_data_size)
     
-    return yaml_load["Type"], full_data
+    return header_dict, header_dict["Type"], full_data

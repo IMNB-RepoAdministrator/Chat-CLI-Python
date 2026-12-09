@@ -21,20 +21,20 @@ def enc_key_header_send(sock : tuple[socket.socket, socket_property], target_pub
 
 
 @UDP_NOT_SUPPORTED
-def enc_send_msg_header_send(sock : tuple[socket.socket, socket_property], target_token : str, target_pubkey : bytes, msg : bytes):
+def enc_send_msg_header_send(sock : tuple[socket.socket, socket_property], user_token : str, target_token : str, target_pubkey : bytes, msg : bytes):
     enc_msg = Encrypt(msg, target_pubkey)
     hdefault = _get_default_header_format("msg", enc_msg)
-    header_with_data = hdefault + f"To: {target_token}".encode() + "\r\n".encode() + enc_msg
+    header_with_data = hdefault + f"From: {user_token}\n".encode() + f"To: {target_token}".encode() + "\r\n".encode() + enc_msg
     
     sock[0].sendall(header_with_data)
     return True
 
 
 @UDP_NOT_SUPPORTED
-def enc_send_file_header_send(sock : tuple[socket.socket, socket_property], target_token : str, target_pubkey : bytes, file_name : str, file_data : bytes):
+def enc_send_file_header_send(sock : tuple[socket.socket, socket_property], user_token : str, target_token : str, target_pubkey : bytes, file_name : str, file_data : bytes):
     enc_file = Encrypt(file_data, target_pubkey)
     hdefault = _get_default_header_format("msg", enc_file)
-    header_with_data = hdefault + f"To: {target_token}\n".encode() + f"File-Name: {file_name}".encode() + "\r\n".encode() + enc_file
+    header_with_data = hdefault + f"From: {user_token}\n".encode() + f"To: {target_token}\n".encode() + f"File-Name: {file_name}".encode() + "\r\n".encode() + enc_file
     
     sock[0].sendall(header_with_data)
     return True
