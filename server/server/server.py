@@ -2,6 +2,7 @@ import pathlib
 import queue
 import sys
 import threading
+import random
 from typing import Literal
 
 sys.path.append(str(pathlib.Path().absolute()) + "/server")
@@ -48,16 +49,18 @@ class server:
             cls.self_token = random_token()
         
         return cls.self_token
-
+        
     # Instance region
     def __init__(self, quiet : bool, write_log : bool):                
         self.__is_stopped = threading.Event()
         self.__write_log = write_log
         self.__gc_thread = None
+        self.__bc_collector_thread = None
+        self.__bc_discover_thread = None
+        self.__helper_return = queue.Queue()
         
         self.broadcaster = sv_broadcaster()
         self.return_queue = queue.Queue()
-
         self.database = sv_registry()
         self.limiter = sv_limiter()
         self.logger = sv_logger(quiet)
@@ -70,9 +73,11 @@ class server:
         self.client_threads = []
         self.join_timeout = get_config_path("server")["thread-join-timeout"]
         self.gc_sleep = get_config_path("server")["gc-sleep-interval"]
+        self.repeating_rate = get_config_path("shared")["repeating-rate"]
         
     ## Private methods
-    def _queue_resoultion(self, q):
+    def _queue_resoultion(self):
+
         while not self.return_queue.empty():
             addr = self.return_queue.get()
             
@@ -84,15 +89,12 @@ class server:
                     new_client_thread = run_only_thread(sv_client_routing, addr, self)
                     self.client_threads.append(new_client_thread)
                     self.client_threads[len(self.client_threads) - 1].start()
-    
+
     def _run(self):
         while not self.__is_stopped.is_set():
-            self.broadcaster.broadcast_discover()
+            self.return_queue = self.__helper_return.get()
+            self._queue_resoultion()
             
-            self.return_queue = self.broadcaster.broadcast_return()
-            
-            self._queue_resoultion(self._return_helper)
-
     def _return_helper(self, q : queue.Queue, f, *a, **ka):
         if not callable(f):
             raise TypeError("Function is not callable.")
@@ -137,6 +139,20 @@ class server:
             self.__gc_thread.terminate()
             self.logger.logged("Terminated garbage collector's thread.", "DEBG")
 
+        if self.__bc_collector_thread == None:
+            self.logger.logged("Broadcast return is not running yet.", "ERRR")
+
+        else:
+            self.__bc_collector_thread.terminate()
+            self.logger.logged("Terminated broadcast return's thread.", "DEBG")
+
+        if self.__bc_discover_thread == None:
+            self.logger.logged("Broadcast discover is not running yet.", "ERRR")
+
+        else:
+            self.__bc_discover_thread.terminate()
+            self.logger.logged("Terminated broadcast discover's thread.", "DEBG")
+
         self.broadcaster.stop_broadcaster()
         self.database.stop_registry()
             
@@ -147,8 +163,14 @@ class server:
         print("Starting server at", get_host())
         self.server_thread = run_only_thread(self._run)
         self.__gc_thread = infinite_execute_thread(self.gc_sleep, self._garbage_thread_clean)
+        self.__bc_collector_thread = infinite_execute_thread(self.repeating_rate, self._return_helper, self.__helper_return, self.broadcaster.broadcast_return)
+        self.__bc_discover_thread = infinite_execute_thread(self.repeating_rate, self.broadcaster.broadcast_discover)
+
         self.server_thread.start()
         self.__gc_thread.start()
+        self.__bc_discover_thread.start()
+        self.__bc_collector_thread.start()
+
         self.server_thread.join()
         self.__gc_thread.join()
         

@@ -19,3 +19,5 @@ reconnecting-refresh: 10 # seconds
 thread-join-timeout: 5
 gc-sleep-interval: 30
 auth-timeout: 30
+tcp-recv-timeout: 1
+udp-recv-timeout: 1

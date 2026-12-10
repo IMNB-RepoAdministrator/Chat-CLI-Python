@@ -9,3 +9,7 @@ encryption-chat: true
 ## Debug
 debug: true
 logging: true
+
+## Optimization
+init-timeout: 30
+auth-timeout: 30

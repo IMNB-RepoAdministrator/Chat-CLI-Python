@@ -10,3 +10,5 @@ class socket_property:
     type : Literal["UDP", "TCP"]
     addr : str
     port : int
+    target_addr : str | None = None
+    target_port : int | None = None

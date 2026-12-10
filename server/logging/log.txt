@@ -1,18 +1,28 @@
 [DEBG] Reinitialize/Initialize broadcast socket.
+[DEBG] Gathering return from broadcaster's helper functions.
 [WARN] Broadcast discover timeout.
-[DEBG] Trying to establish connection with address ('192.168.1.10', 34064).
+[DEBG] Gathering return from broadcaster's helper functions.
+[DEBG] Gathering return from broadcaster's helper functions.
+[DEBG] Trying to establish connection with address ('192.168.1.16', 38995).
 [ERRR] Disconnected due to timeout.
+[DEBG] Established connection with address ('192.168.1.16', 38995).
 [DEBG] Gathering return from broadcaster's helper functions.
+[INFO] Authentication with client at address ('192.168.1.16', 38995) successfully.
 [DEBG] Reinitialize/Initialize broadcast socket.
 [WARN] Broadcast discover timeout.
-[DEBG] Established connection with address ('192.168.1.10', 34064).
 [DEBG] Gathering return from broadcaster's helper functions.
-[ERRR] Initialize connection with client at address ('192.168.1.10', 34064) failed.
-[DEBG] Reinitialize/Initialize broadcast socket.
-[WARN] Broadcast discover timeout.
-[INFO] Authentication with client at address ('192.168.1.10', 34064) successfully.
+[DEBG] Gathering return from broadcaster's helper functions.
+[DEBG] Gathering return from broadcaster's helper functions.
+[ERRR] User quitted unexpectedly.
+[DEBG] Gathering return from broadcaster's helper functions.
+[DEBG] Gathering return from broadcaster's helper functions.
+[DEBG] Gathering return from broadcaster's helper functions.
+[DEBG] Gathering return from broadcaster's helper functions.
+[DEBG] Gathering return from broadcaster's helper functions.
 [DEBG] Terminated server's thread.
 [DEBG] Terminated garbage collector's thread.
+[DEBG] Terminated broadcast return's thread.
+[DEBG] Terminated broadcast discover's thread.
 [DEBG] Closing 0 broadcaster's thread.
 [DEBG] Stopped broadcaster.
 [DEBG] Closed registry database.

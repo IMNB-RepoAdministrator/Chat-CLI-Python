@@ -69,7 +69,7 @@ class sv_broadcaster:
             raise TypeError("Function is not callable.")
 
         q.put(f(*a, **ka))
-
+        
     def _sv_synchronize(self, addr : socket._RetAddress):
         """
         **PRIVATE METHOD**
@@ -102,7 +102,7 @@ class sv_broadcaster:
                         return addr
                     
                 # time.sleep(self.REPEATING_RATE)
-                                            
+        
         return decorated_sync()
             
     ## Public methods
@@ -143,14 +143,14 @@ class sv_broadcaster:
         sv_logger.logged("Gathering return from broadcaster's helper functions.", "DEBG")
 
         for thread in self.thread_list:
-            if thread.is_running():
+            if thread.is_alive():
                 continue
-
+            
             thread.join()
             self.thread_list.remove(thread)
 
         addr_queue = queue.Queue()
-        
+
         while not self.return_queue.empty():
             addr = self.return_queue.get()
             

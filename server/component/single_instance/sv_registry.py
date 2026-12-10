@@ -110,8 +110,8 @@ class sv_registry:
 
     @classmethod
     @with_lock()
-    def registrer_token(cls, token, pub_key, socket):
-        cls.token_register[token] = {"public_key" : pub_key, "socket" : socket}
+    def registrer_token(cls, token, pub_key, socket_dict):
+        cls.token_register[token] = {"public_key" : pub_key, "socket_dict" : socket_dict}
 
     @classmethod
     @with_lock()
